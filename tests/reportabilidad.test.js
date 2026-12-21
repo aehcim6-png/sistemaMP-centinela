@@ -171,3 +171,16 @@ describe('reportes por turno (día y noche) — 2026-11-08', () => {
     expect(L.reportabilidadHojaDeCaptura(c, '2026-11-06', 'Día').turno).toBe('Día');
   });
 });
+
+describe('encabezado del detalle en el libro de diciembre 2026', () => {
+  it('«Comentarios Técnicos» y « y observaciones como » se leen como el detalle de la detención', () => {
+    for (const cab of ['Comentarios Técnicos', ' y observaciones como ']) {
+      const filas = [[], [null, 'REPORTABILIDAD DIARIA FAENA', null, null, null, null, null, null, null, null, null, serial('2026-12-21')],
+        [null, 'Sigla', 'Sigla CEN', 'Marca -  Modelo', 'Estatus', 'Ubicación', cab, 'Fecha Detencion', 'Dias F/S', 'Fecha Proyección', 'Orden de Compra', 'Observación'],
+        [null, 'CE-88', 'CN-9502', 'KOMATSU HD785-7', 1, 'TALLER BESALCO', 'Fuga en pos 1 (Maza)', serial('2026-12-12'), 4, null, null, 'En evaluación']];
+      const p = L.reportabilidadParsearHoja({ nombre: '15-12', archivo: 'libro.xlsx', filas }, {});
+      expect(p.fecha).toBe('2026-12-15');
+      expect(p.filas[0]).toMatchObject({ sigla: 'CN-9502', estatus: 'FS', detalle: 'Fuga en pos 1 (Maza)', fechaDetencion: '2026-12-12', observacion: 'En evaluación' });
+    }
+  });
+});

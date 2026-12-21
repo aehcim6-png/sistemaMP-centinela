@@ -10384,6 +10384,7 @@ function reportabilidadFechaDeNombre(nombre,anio){
   var y=m[3]?(m[3].length===2?2000+parseInt(m[3],10):parseInt(m[3],10)):anio;if(!y)return null;
   return{iso:y+'-'+('0'+mo).slice(-2)+'-'+('0'+d).slice(-2),conAnio:!!m[3]};
 }
+// El detalle de la detención viene como «Detalle»; desde el 09-12-2026 el libro del cliente lo titula « y observaciones como » (encabezado roto) y desde el 11-12 «Comentarios Técnicos»: se aceptan los tres.
 // Una hoja: {nombre, filas: arreglo de filas (arreglo de celdas)} · ctx: {anio, archivo, mapa}. Devuelve {formato, fecha, fechaCabecera, filas, avisos, sinEstatus} o null si no parece una hoja de reportabilidad.
 function reportabilidadParsearHoja(hoja,ctx){
   var c=ctx||{},filas=hoja.filas||[],hi=-1,cols={};
@@ -10393,7 +10394,7 @@ function reportabilidadParsearHoja(hoja,ctx){
   }
   if(hi<0)return null;
   var col=function(){for(var k=0;k<arguments.length;k++)if(cols[arguments[k]]!==undefined)return cols[arguments[k]];return -1;};
-  var cSig=col('sigla','equipo'),cCen=col('sigla cen'),cMod=col('marca modelo'),cEst=col('estatus'),cUb=col('ubicacion'),cDet=col('detalle'),cFd=col('fecha detencion','detencion'),cPr=col('fecha proyeccion','proyeccion'),
+  var cSig=col('sigla','equipo'),cCen=col('sigla cen'),cMod=col('marca modelo'),cEst=col('estatus'),cUb=col('ubicacion'),cDet=col('detalle','comentarios tecnicos','y observaciones como'),cFd=col('fecha detencion','detencion'),cPr=col('fecha proyeccion','proyeccion'),
     cOc=col('orden de compra'),cOb=col('observacion'),cMa=col('mantenedor');
   if(cSig<0||cEst<0)return null;
   var cabecera=null;for(var h=0;h<hi+1&&!cabecera;h++)(filas[h]||[]).forEach(function(x){if(!cabecera){var f=_repFechaISO(x);if(f&&/^20\d\d-/.test(f)&&(x instanceof Date||typeof x==='number'))cabecera=f;}});
