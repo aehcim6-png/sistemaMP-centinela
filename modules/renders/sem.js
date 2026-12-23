@@ -549,7 +549,7 @@ export function edSem(idx,key,val){
   refreshAll();
 }
 export function addSemItem(){
-  var eq=S.g('eq')||[];
+  var eq=eqFaena();
   if(!eq.length)return toast('⚠️ No hay equipos cargados');
   sm('<h3>Agregar Ítem al Plan Semanal</h3>'+
     '<div class="form-row"><div class="fg"><label>Equipo</label><select id="semEq">'+

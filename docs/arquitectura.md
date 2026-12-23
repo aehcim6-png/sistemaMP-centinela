@@ -7638,6 +7638,13 @@ El usuario aprobó adoptar la matriz propuesta (§259 y `docs/score-salud.md` §
 - **Dashboard:** el Mapa de Salud y la lista de salud baja usan la matriz (columnas Condición, Historial, Preventivo y Veto). **Torre de Control:** fichas, detalle con el veto, comparación con el Score anterior y botón para volver al método anterior. **Buscar:** la ficha usa la matriz con los datos del equipo (ventanas desde hoy). Los avisos de cruce a salud baja siguen usando `SALUD_EQUIPO_METODO_DESDE` = 25-nov-2026: no se compara contra fotos de otra fórmula.
 - **Reversible:** el botón de la Torre o `SALUD_METODO_DEFECTO = 'actual'`.
 **Límites:** los pesos no tienen firma de un ingeniero de confiabilidad y la validación del Score completo (con condición, componentes y neumáticos) todavía no se pudo hacer: se hará con las fotos diarias nuevas. Un equipo con una señal crítica queda con 39 o menos aunque el resto sea sano.
+### 261. Los desmovilizados con ficha ya no salen en PM ni alertas (2026-12-23)
+
+El usuario notó equipos desmovilizados en próximas mantenciones. CF-9510, CF-9511, CN-9500, CN-9501 y CN-9503 tenían fecha de salida en `flota_presencia`, pero su ficha seguía en `equipos`, que es lo que leen las pantallas de PM. Pidió no borrar nada.
+- `estaDesmovilizado` / `equiposEnFaena` (`logic.js`) y `eqFaena()` (`store.js`): lista de operación. La usan encabezado, Dashboard, Equipos (pasan a la tabla «Desmovilizados»), Alertas PM4, Torre, Plan, Programa, Gantt, Vencimientos y demanda de filtros y lubricantes.
+- `_recalcEq` les deja `estado` «⚫ DESMOVILIZADO», 999 días y sin fecha de PM. El resto de la ficha se conserva; con `hasta` vacío vuelven solos.
+- `alerta-pm` y `resumen-semanal` leen `flota_presencia` además de su lista fija.
+**Límite:** `eqFaena()` es solo para mostrar. `syncEquipos`, Programa y Gantt borran filas de siglas que no estén en su lista, por eso siguen sincronizando con `equipos` completo.
 ## Lo que decidimos NO hacer (y por qué)
 
 - **No backend propio**: agregar un servidor Node/Express entre el

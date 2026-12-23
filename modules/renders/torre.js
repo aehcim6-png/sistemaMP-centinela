@@ -154,7 +154,7 @@ try{var _gm=localStorage.getItem('saludMetodo');if(_gm==='actual'||_gm==='matriz
 
 export function renderTorre(){
   _asegurarEstiloTorre();
-  var eq=C.recalcAll();
+  C.recalcAll();var eq=eqFaena();
   var compMayores=S.g('compMayores')||[];
   var neu=S.g('neu')||[];
   var aceite=S.g('aceite')||[];

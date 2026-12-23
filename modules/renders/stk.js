@@ -30,7 +30,7 @@ export function stkCambiarCobertura(v) {
 }
 function _stkPlanPMHTML(stk) {
   if (typeof demandaPlanificadaPM !== 'function' || typeof getPautasConsumo !== 'function') return '';
-  var lub = S.g('lub') || [], eqs = S.g('eq') || [], mapa = S.g('mapaRep') || [], cob = _stkPlanCob();
+  var lub = S.g('lub') || [], eqs = eqFaena(), mapa = S.g('mapaRep') || [], cob = _stkPlanCob();
   var verTodo = $('fStkPlanTodo') ? $('fStkPlanTodo').checked : false;
   var dem = demandaPlanificadaPM(eqs, getPautasConsumo, stk, lub, mapa, new Date(), 150);
   var pe = plazoEntregaCompras(S.g('comprasDetalle') || []);

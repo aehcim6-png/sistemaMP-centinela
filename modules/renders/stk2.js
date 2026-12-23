@@ -50,7 +50,7 @@ export function stk2Sub(s) { window._stk2Sub = s; if (typeof _logUsoPestana === 
 // Una sola vista de lo que hay que comprar el próximo mes, semestre y año: filtros, lubricantes, neumáticos y elementos de desgaste, restando lo que ya hay. El cálculo está en
 // planCompras (logic.js) con su comentario de fuentes y límites; acá solo se arma la entrada desde el store y se dibuja, avisos de datos viejos incluidos.
 function _queComprarEntrada() {
-  const eq = S.g('eq') || [], stk = S.g('stk') || [], lub = S.g('lub') || [];
+  const eq = eqFaena(), stk = S.g('stk') || [], lub = S.g('lub') || [];
   const demanda = demandaPlanificadaPM(eq, getPautasConsumo, stk, lub, S.g('mapaRep') || [], new Date(), 365);
   const neuTodos = S.g('neu') || [], meds = _neuMedPorSerie(), eqs = _eqPorSigla();
   const items = []; let estimados = 0, ultimaGlobal = '';

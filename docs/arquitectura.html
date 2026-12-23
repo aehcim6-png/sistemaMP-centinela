@@ -4041,6 +4041,9 @@ deno run --allow-net --allow-env --allow-read scripts/restaurar-backup.ts \
   <p>El usuario aprobó adoptar la matriz propuesta. <code>equiposConSaludFlota</code> calcula ahora el Score con la matriz (Condición, Historial, Preventivo, con veto por señal crítica) y conserva el anterior en <code>scoreAnterior</code>. Dashboard, Torre de Control y Buscar la usan; la Torre muestra la comparación con el Score anterior y un botón para volver al método anterior (se recuerda en el navegador). Los avisos de cruce a salud baja parten de cero desde el 25-nov-2026.</p>
   <p><b>Límites</b>: los pesos no tienen firma de un ingeniero de confiabilidad y la validación del Score completo está pendiente. Un equipo con señal crítica queda con 39 o menos.</p>
 
+  <h3 id="d-261">261. Los desmovilizados con ficha ya no salen en PM ni alertas (2026-12-23)</h3>
+  <p>Cinco equipos con fecha de salida en <code>flota_presencia</code> (CF-9510, CF-9511, CN-9500, CN-9501, CN-9503) seguían en <code>equipos</code> y salían en próximas mantenciones. <code>equiposEnFaena</code> / <code>eqFaena()</code> da la lista de operación a las pantallas de PM, alertas, programa, vencimientos y demanda de materiales; <code>_recalcEq</code> les deja el estado «DESMOVILIZADO» y los correos leen <code>flota_presencia</code>. No se borra nada: la ficha pasa a la tabla «Desmovilizados» y vuelve sola si se vacía la fecha de salida. <b>Límite:</b> <code>eqFaena()</code> es solo para mostrar, nunca para sincronizar tablas.</p>
+
 <h2 id="d-189">Lo que decidimos NO hacer (y por qué)</h2>
   <ul>
     <li><b>No backend propio</b>: solo se justifica si aparece una razón concreta (una regla de

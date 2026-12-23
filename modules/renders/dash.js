@@ -122,7 +122,8 @@ function _dashBadgeTendencia(tipo){
   return '<span class="dash-kpi-help" title="'+tip+'">'+txt+'</span>';
 }
 export function renderDash(){
-  const eq=C.recalcAll(),reg=S.g('reg')||[];
+  // eqTodos incluye las fichas de desmovilizados (solo para lo histórico por período); eq = los que siguen en faena hoy.
+  const eqTodos=C.recalcAll(),eq=eqFaena(),reg=S.g('reg')||[];
   const mov=S.g('mov')||[];
   const ot=S.g('ot')||[];
   const otHist=S.g('otHist')||[];
@@ -226,7 +227,7 @@ export function renderDash(){
     // idéntico, mucho más rápido.
     const _histPorSiglaDash={};
     hist.forEach(function(h){if(h&&h.sigla)(_histPorSiglaDash[h.sigla]=_histPorSiglaDash[h.sigla]||[]).push(h);});
-    eq.forEach(e=>{
+    eqFaena(_targetISO).forEach(e=>{
       const r=C.estadoPeriodo(e,_histPorSiglaDash[e.sigla]||[],_hoyISO,_targetISO);
       if(!r)return;
       const eCopia=Object.assign({},e,{horomActual:r.horom,horomProxPM:r.horomProxPM,diasParaPM:r.diasParaPM,tipoPM:r.tipoPM});
@@ -241,7 +242,7 @@ export function renderDash(){
   // nunca vale ese string exacto, ver comentario en logic.js). Se excluyen los
   // registros no evaluables (ej. importados por CSV sin fecha esperada de
   // referencia) del cálculo en vez de contarlos como cumplidos o atrasados.
-  const _evPM=desviosPM(reg,eq),_aT=r=>{const x=_evPM.get(r);return x?x.aTiempo:null;};
+  const _evPM=desviosPM(reg,eqTodos),_aT=r=>{const x=_evPM.get(r);return x?x.aTiempo:null;};
   const regClasifPeriodo=regMes.filter(r=>_aT(r)!==null);
   const ant=regClasifPeriodo.filter(r=>_aT(r)===true).length;
   const atr=regClasifPeriodo.filter(r=>_aT(r)===false).length;
@@ -322,8 +323,8 @@ export function renderDash(){
   // Cobertura de registro (etapa 2 de «datos desactualizados»): un día sin lecturas ni OT ni PM del equipo no cuenta como «100 % disponible», queda fuera del promedio.
   var cobD=C.coberturaApp();
   var presD=S.g('presencia')||[];   // flota por período: los desmovilizados cuentan mientras estuvieron en faena (flotaEquiposMes, logic.js)
-  var cobFlota=coberturaFlotaMes(flotaEquiposMes(eq,presD,mesAct),mesAct,{downMap:downMapD,dispCalc:dispCalcD,dAbr:dAbr,cobertura:cobD,presencia:presD});
-  var dispVals=flotaEquiposMes(eq,presD,mesAct).map(function(e){return dispEquipoMes(e.sigla,mesAct,{downMap:downMapD,dispCalc:dispCalcD,dAbr:dAbr,hrsDia:e.hrsDia||12,cobertura:cobD,presencia:presD});}).filter(function(v){return v!==null&&v!==undefined});
+  var cobFlota=coberturaFlotaMes(flotaEquiposMes(eqTodos,presD,mesAct),mesAct,{downMap:downMapD,dispCalc:dispCalcD,dAbr:dAbr,cobertura:cobD,presencia:presD});
+  var dispVals=flotaEquiposMes(eqTodos,presD,mesAct).map(function(e){return dispEquipoMes(e.sigla,mesAct,{downMap:downMapD,dispCalc:dispCalcD,dAbr:dAbr,hrsDia:e.hrsDia||12,cobertura:cobD,presencia:presD});}).filter(function(v){return v!==null&&v!==undefined});
   var dispFlota=dispVals.length?Math.round(dispVals.reduce(function(s,v){return s+v},0)/dispVals.length*10)/10:null;
   var dispCol=dispFlota===null?'var(--tx3)':dispFlota>=meta?'var(--ok)':dispFlota>=70?'var(--ac)':'var(--danger)';
   var bajoMeta=dispVals.filter(function(v){return v<meta}).length;
@@ -341,7 +342,7 @@ export function renderDash(){
   // mes elegido: un MTBF con datos de un solo mes casi siempre tiene muy pocos
   // intervalos para ser representativo).
   // 2026-10-23: MTBF de flota = horas operadas ÷ paradas de ≥24 h (mtbfFlotaAgrupado, logic.js), con intervalo de confianza; incluye a los equipos con 0 o 1 parada.
-  var mtbfAgr=mtbfFlotaAgrupado(eq,otConHist,S.g('hist')||[]);
+  var mtbfAgr=mtbfFlotaAgrupado(eqTodos,otConHist,S.g('hist')||[]);
   var mtbfFlota=mtbfAgr?mtbfAgr.mtbf:null;
   // Horas de operación promedio por equipo en el período elegido — el "t" de
   // R(t)=e^(-t/MTBF) más abajo (ver confiabilidadReal en logic.js).
@@ -396,7 +397,8 @@ export function renderDash(){
     .concat(otHist.filter(function(o){return o&&o.sigla&&o.sistema&&o.fecha&&esFallaOTHist(o);}).map(function(o){return o.fecha.slice(0,10);})).sort().slice(-1)[0]||null;
   var sinDatosFallas=eqConFallaMes===0&&(!ultFallaCargada||ultFallaCargada<dashPeriodo+'-01');
   var diasSinCargar=ultFallaCargada?Math.round((new Date()-new Date(ultFallaCargada))/864e5):null;
-  var idxConf=sinDatosFallas?null:(eq.length>0?Math.round((eq.length-eqConFallaMes)/eq.length*100):100);
+  var nFlotaMes=flotaEquiposMes(eqTodos,S.g('presencia')||[],dashPeriodo).length;   // la flota de ESE mes: un desmovilizado que falló antes de salir también cuenta en el total
+  var idxConf=sinDatosFallas?null:(nFlotaMes>0?Math.max(0,Math.round((nFlotaMes-eqConFallaMes)/nFlotaMes*100)):100);
   // Confiabilidad real (R) — probabilidad de NO fallar durante el período, según
   // R(t)=e^(-t/MTBF) (fórmula estándar RAM/ISO 14224, asume tasa de falla
   // constante). Distinto de idxConf de arriba: idxConf es un conteo simple
@@ -837,7 +839,7 @@ export function renderDash(){
   // pantalla. downMapD no está acotado a un mes — dispEquipoMes filtra el rango
   // de días internamente, así que sirve igual para los 6 meses de este gráfico.
   var dispTrend6=meses6.map(function(m){
-    var vals=flotaEquiposMes(eq,presD,m).map(function(e){return dispEquipoMes(e.sigla,m,{downMap:downMapD,dispCalc:dispCalcD,dAbr:dAbr,hrsDia:e.hrsDia||12,hoy:_hoyISO,cobertura:cobD,presencia:presD});}).filter(function(v){return v!==null&&v!==undefined;});
+    var vals=flotaEquiposMes(eqTodos,presD,m).map(function(e){return dispEquipoMes(e.sigla,m,{downMap:downMapD,dispCalc:dispCalcD,dAbr:dAbr,hrsDia:e.hrsDia||12,hoy:_hoyISO,cobertura:cobD,presencia:presD});}).filter(function(v){return v!==null&&v!==undefined;});
     return vals.length?Math.round(vals.reduce(function(a,b){return a+b;},0)/vals.length*10)/10:null;
   });
   var maxTrend=Math.max.apply(null,dispTrend6.filter(function(v){return v!==null;}).concat([100]));

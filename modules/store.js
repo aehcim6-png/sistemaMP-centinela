@@ -1266,7 +1266,10 @@ function _indicesRecalc(){
 // toda la flota; el resto de los llamadores (un equipo a la vez) siguen igual que antes.
 function _recalcEq(e,indices){
   var ult=_horomUltimoPM(e.sigla,indices&&indices.regPorEquipo);
-  return C.recalc(e,_ritmoRealEq(e.sigla,e.hrsDia||12,indices&&indices.histPorSigla),ult?ult.horom:null,ult?ult.tipo:null);
+  C.recalc(e,_ritmoRealEq(e.sigla,e.hrsDia||12,indices&&indices.histPorSigla),ult?ult.horom:null,ult?ult.tipo:null);
+  // Desmovilizado (flota_presencia): conserva su ficha, pero no tiene PM pendiente.
+  if(window.estaDesmovilizado&&window.estaDesmovilizado(S.g('presencia')||[],e.sigla))window.marcarDesmovilizado(e);
+  return e;
 }
 // Antes subía el arreglo completo a Supabase en CADA llamada, sin importar si
 // el recálculo cambió algo — recalcAll() corre en cada apertura del Dashboard
@@ -1398,4 +1401,6 @@ if(typeof module!=='undefined'&&module.exports){
 }
 
 // Equipos de hoy + desmovilizados (solo lectura) para las pestañas de historial y análisis. Ver equiposConDesmovilizados en logic.js.
+// Equipos que siguen en faena: para PM, alertas, programa y contadores. Solo para mostrar o proyectar, nunca para guardar (ver equiposEnFaena en logic.js).
+window.eqFaena=function(hoyISO){return window.equiposEnFaena?window.equiposEnFaena(S.g('eq')||[],S.g('presencia')||[],hoyISO):(S.g('eq')||[]);};
 window.eqConDesm=function(){return window.equiposConDesmovilizados?window.equiposConDesmovilizados(S.g('eq')||[],S.g('presencia')||[],S.g('hist')||[]):(S.g('eq')||[]);};
