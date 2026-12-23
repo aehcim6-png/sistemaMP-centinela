@@ -19,7 +19,12 @@ test('celular: barra inferior, "Más" abre el menú completo y elegir una pesta�
 
   await page.locator('#bnavMas').click();
   await expect(page.locator('.nav')).toBeVisible();
-  await expect(page.locator('.nav-grp button')).toHaveCount(24); // las 24 pestañas, en sus 5 grupos (6 + 4 + 5 + 4 + 5; desde la prueba original se sumaron Elementos de desgaste, FODA y Entrenamiento MOM)
+  await expect(page.locator('.nav-grp button')).toHaveCount(25); // las 25 pestañas: 6 en el menú corto y 19 en «Más opciones»; antes, en sus 5 grupos (6 + 4 + 5 + 4 + 5; desde la prueba original se sumaron Elementos de desgaste, FODA y Entrenamiento MOM)
+
+  await expect(page.locator('.nav-grp button:visible')).toHaveCount(6);
+  await page.locator('#navMasOp').click();
+  await expect(page.locator('.nav-grp button:visible')).toHaveCount(25);
+  await page.locator('#navMasOp').click();
 
   await page.locator('.nav-grp button[title="Correctivos"]').click();
   await expect(page.locator('.nav')).toBeHidden();

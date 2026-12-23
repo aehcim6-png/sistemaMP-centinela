@@ -11,7 +11,7 @@ for (const ancho of [320, 360, 390, 411, 480]) {
     await page.locator('#li_email').fill('admin@test.com');
     await page.locator('#li_pass').fill('claveCorrecta123');
     await page.locator('#li_btn').click();
-    await page.locator('#s-dash').waitFor({ timeout: 15000 });
+    await page.locator('#s-hoy').waitFor({ timeout: 15000 });
     await page.waitForTimeout(1500);
     const m = await page.evaluate(() => {
       const caja = (el) => { const b = el.getBoundingClientRect(); return { l: b.left, r: b.right, w: b.width }; };

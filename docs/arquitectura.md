@@ -7645,6 +7645,12 @@ El usuario notó equipos desmovilizados en próximas mantenciones. CF-9510, CF-9
 - `_recalcEq` les deja `estado` «⚫ DESMOVILIZADO», 999 días y sin fecha de PM. El resto de la ficha se conserva; con `hasta` vacío vuelven solos.
 - `alerta-pm` y `resumen-semanal` leen `flota_presencia` además de su lista fija.
 **Límite:** `eqFaena()` es solo para mostrar. `syncEquipos`, Programa y Gantt borran filas de siglas que no estén en su lista, por eso siguen sincronizando con `equipos` completo.
+### 262. Pantalla «Hoy» y menú corto (2026-12-23)
+
+El usuario dijo que el sistema se volvió engorroso, y es el único que lo usa. En `uso_pestanas`, en diciembre solo se abrieron 4 pestañas de 24.
+- `modules/renders/hoy.js`: pantalla de entrada con detenidos, PM a 7 días, horómetros por actualizar, documentos y pendientes, más tres botones de registro. No calcula nada propio.
+- Menú corto (`MENU_CORTO`, `index.html`): 6 pestañas; las otras 19 quedan en «Más opciones», que recuerda si estaba abierto. Un perfil restringido ve su menú de siempre.
+- **Volver atrás:** `_menuCorto` devolviendo `false` restaura el menú y la entrada por Dashboard.
 ## Lo que decidimos NO hacer (y por qué)
 
 - **No backend propio**: agregar un servidor Node/Express entre el

@@ -4044,6 +4044,9 @@ deno run --allow-net --allow-env --allow-read scripts/restaurar-backup.ts \
   <h3 id="d-261">261. Los desmovilizados con ficha ya no salen en PM ni alertas (2026-12-23)</h3>
   <p>Cinco equipos con fecha de salida en <code>flota_presencia</code> (CF-9510, CF-9511, CN-9500, CN-9501, CN-9503) seguían en <code>equipos</code> y salían en próximas mantenciones. <code>equiposEnFaena</code> / <code>eqFaena()</code> da la lista de operación a las pantallas de PM, alertas, programa, vencimientos y demanda de materiales; <code>_recalcEq</code> les deja el estado «DESMOVILIZADO» y los correos leen <code>flota_presencia</code>. No se borra nada: la ficha pasa a la tabla «Desmovilizados» y vuelve sola si se vacía la fecha de salida. <b>Límite:</b> <code>eqFaena()</code> es solo para mostrar, nunca para sincronizar tablas.</p>
 
+  <h3 id="d-262">262. Pantalla «Hoy» y menú corto (2026-12-23)</h3>
+  <p>Entrada nueva con lo pendiente del día y botones de registro (<code>modules/renders/hoy.js</code>, sin cálculos propios). El menú muestra 6 pestañas y deja las otras 19 en «Más opciones» (<code>MENU_CORTO</code>). Los perfiles restringidos no cambian. Para volver atrás: <code>_menuCorto</code> devolviendo <code>false</code>.</p>
+
 <h2 id="d-189">Lo que decidimos NO hacer (y por qué)</h2>
   <ul>
     <li><b>No backend propio</b>: solo se justifica si aparece una razón concreta (una regla de

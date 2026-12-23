@@ -34,12 +34,12 @@ test('un enlace con # entra directo a esa pestaña después de iniciar sesión, 
   expect(errores).toEqual([]);
 });
 
-test('un # inexistente no rompe la entrada: se abre el Dashboard', async ({ page }) => {
+test('un # inexistente no rompe la entrada: se abre Hoy', async ({ page }) => {
   test.setTimeout(60000);
   await mockSupabase(page, { loginOk: true, role: 'admin', nombre: 'Admin Test' });
   await page.goto('/#no-existe');
   await iniciarSesion(page);
-  await expect(page.locator('#s-dash')).toHaveClass(/\bon\b/, { timeout: 15000 });
+  await expect(page.locator('#s-hoy')).toHaveClass(/\bon\b/, { timeout: 15000 });
 });
 
 test('el botón Enlace copia la dirección de la pestaña y la Ayuda lista un enlace por pestaña', async ({ page }) => {
