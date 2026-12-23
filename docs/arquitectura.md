@@ -7651,6 +7651,9 @@ El usuario dijo que el sistema se volvió engorroso, y es el único que lo usa. 
 - `modules/renders/hoy.js`: pantalla de entrada con detenidos, PM a 7 días, horómetros por actualizar, documentos y pendientes, más tres botones de registro. No calcula nada propio.
 - Menú corto (`MENU_CORTO`, `index.html`): 6 pestañas; las otras 19 quedan en «Más opciones», que recuerda si estaba abierto. Un perfil restringido ve su menú de siempre.
 - **Volver atrás:** `_menuCorto` devolviendo `false` restaura el menú y la entrada por Dashboard.
+### 263. La ficha del equipo toma la última lectura del historial (2026-12-23)
+
+El usuario preguntó por qué «Hoy» pedía horómetros que ya había compartido. Las cargas del 20 al 22-12 estaban en `historial_horometros`, pero 24 fichas de `equipos` seguían con la lectura anterior. `C.recalcAll` ahora usa `lecturaNuevaParaFicha` (`logic.js`): pasa a la ficha la lectura más nueva que sea creíble (fecha posterior, no baja, hasta 24 h por día o 4× el uso en km). **Límite:** corre al abrir la app; una carga por SQL se refleja en el correo diario recién después de eso.
 ## Lo que decidimos NO hacer (y por qué)
 
 - **No backend propio**: agregar un servidor Node/Express entre el

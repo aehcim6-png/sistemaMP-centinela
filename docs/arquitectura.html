@@ -4047,6 +4047,9 @@ deno run --allow-net --allow-env --allow-read scripts/restaurar-backup.ts \
   <h3 id="d-262">262. Pantalla «Hoy» y menú corto (2026-12-23)</h3>
   <p>Entrada nueva con lo pendiente del día y botones de registro (<code>modules/renders/hoy.js</code>, sin cálculos propios). El menú muestra 6 pestañas y deja las otras 19 en «Más opciones» (<code>MENU_CORTO</code>). Los perfiles restringidos no cambian. Para volver atrás: <code>_menuCorto</code> devolviendo <code>false</code>.</p>
 
+  <h3 id="d-263">263. La ficha del equipo toma la última lectura del historial (2026-12-23)</h3>
+  <p>Las lecturas cargadas por WhatsApp, fotos o planillas quedaban en <code>historial_horometros</code> sin pasar a la ficha. <code>C.recalcAll</code> usa ahora <code>lecturaNuevaParaFicha</code>: toma la más nueva que sea creíble. <b>Límite:</b> corre al abrir la app.</p>
+
 <h2 id="d-189">Lo que decidimos NO hacer (y por qué)</h2>
   <ul>
     <li><b>No backend propio</b>: solo se justifica si aparece una razón concreta (una regla de

@@ -1285,7 +1285,13 @@ C.recalcAll=function(){
   if(!eq)return[];
   const antes=JSON.stringify(eq);
   const indices=_indicesRecalc();
-  eq.forEach(e=>_recalcEq(e,indices));
+  const pres=S.g('presencia')||[];
+  eq.forEach(e=>{
+    // La ficha toma la última lectura creíble del historial (ver lecturaNuevaParaFicha en logic.js). Un desmovilizado conserva la que tenía al salir.
+    const n=window.lecturaNuevaParaFicha&&!window.estaDesmovilizado(pres,e.sigla)?window.lecturaNuevaParaFicha(e,indices.histPorSigla[e.sigla]):null;
+    if(n){e.horomActual=n.valor;e.fechaHorom=n.fecha;}
+    _recalcEq(e,indices);
+  });
   if(JSON.stringify(eq)!==antes)S.s('eq',eq);
   return eq;
 };
