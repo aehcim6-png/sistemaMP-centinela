@@ -6,7 +6,7 @@
 // diagVinculos quedan en index.html — infraestructura compartida con
 // Predictivo, Plan Semanal y otras pestañas.
 export function renderPlan(){
-  const eq=S.g('eq')||[];
+  const eq=eqFaena();
   const pau=S.g('pau')||INIT.pautas||[];
   const lub=S.g('lub')||[];
   const stk=S.g('stk')||[];

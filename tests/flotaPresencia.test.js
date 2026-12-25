@@ -77,3 +77,24 @@ describe('equiposConDesmovilizados — historial y análisis', () => {
     expect(r.some((e) => e._virtual && e.sigla === 'A')).toBe(false);
   });
 });
+
+import { estaDesmovilizado, equiposEnFaena, marcarDesmovilizado } from '../logic.js';
+describe('desmovilizados fuera de PM y alertas (23-12-2026)', () => {
+  const pres = [
+    { sigla: 'CN-9503', hasta: '2026-12-12', confirmado: false },
+    { sigla: 'CN-5133', hasta: null, confirmado: true },
+    { sigla: 'CN-9999', hasta: '2027-01-15', confirmado: true },
+  ];
+  const eqs = [{ sigla: 'CN-9503' }, { sigla: 'CN-5133' }, { sigla: 'CN-9999' }, { sigla: 'CN-9507' }];
+  it('sale desde el día de la salida, aunque la fecha esté sin confirmar; salida futura o vacía sigue en faena', () => {
+    expect(estaDesmovilizado(pres, 'CN-9503', '2026-12-11')).toBe(false);
+    expect(estaDesmovilizado(pres, 'CN-9503', '2026-12-12')).toBe(true);
+    expect(equiposEnFaena(eqs, pres, '2026-12-23').map((e) => e.sigla)).toEqual(['CN-5133', 'CN-9999', 'CN-9507']);
+    expect(equiposEnFaena(eqs, null, '2026-12-23')).toHaveLength(4);
+    expect(eqs).toHaveLength(4);
+  });
+  it('marcarDesmovilizado quita el PM pendiente y conserva la ficha', () => {
+    const e = marcarDesmovilizado({ sigla: 'CN-9503', horomActual: 23885.4, valorCompra: 1, numSerie: 'J1', estado: '🟡 PRÓXIMA', diasParaPM: 10, fechaProxPM: '2027-01-02' });
+    expect(e).toEqual({ sigla: 'CN-9503', horomActual: 23885.4, valorCompra: 1, numSerie: 'J1', estado: '⚫ DESMOVILIZADO', diasParaPM: 999, fechaProxPM: '' });
+  });
+});

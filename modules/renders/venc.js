@@ -32,7 +32,7 @@ function _vencTipoEfectivo(e){
 }
 
 export function renderVenc(){
-  var eq=S.g('eq')||[];
+  var eq=eqFaena();   // un desmovilizado no tiene vencimientos que gestionar; sus fechas siguen guardadas
   var venc=S.g('venc')||{}; // { sigla: { tipoVenc: {ultima:'YYYY-MM-DD', periodicidadMeses:N, proxima:'YYYY-MM-DD', obs:''} } }
   var fEq=$('fVencEq')?.value||'';
   var soloAlerta=$('fVencAlerta')?.checked||false;

@@ -70,7 +70,7 @@ export function renderPrg() {
   // Programa «vivo» (23-nov-2026): lo ejecutado sale de los registros de PM (tipo y fecha reales); los meses que vienen se proyectan desde el próximo PM de cada equipo, anclado a su último PM real y a su ritmo real.
   // El plan guardado solo se usa para decir qué decía un mes pasado que no tiene registro. Ver programaAnualVivo en logic.js.
   var reg = S.g('reg') || [];
-  _prgVivo = programaAnualVivo(eq, reg, S.g('prg') || [], new Date(), anioPrg, function (s, h) { return _ritmoRealEq(s, h); });
+  _prgVivo = programaAnualVivo(eqFaena(), reg, S.g('prg') || [], new Date(), anioPrg, function (s, h) { return _ritmoRealEq(s, h); });
   // Precisión del pronóstico (24-nov-2026): cuántos días se equivocó el sistema en los PM ya ejecutados. Ver backtestPronosticoPM (logic.js).
   var _bt = backtestPronosticoPM(reg, S.g('hist') || [], eq);
   var _btHtml = '';

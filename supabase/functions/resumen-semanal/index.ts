@@ -173,6 +173,12 @@ Deno.serve(async (req) => {
     const pmSemanaActual = regsDesdeAnterior.filter((r: any) => pmRelevante(r) && fechaReg(r) >= iso(inicioActual)).length;
     const pmSemanaAnterior = regsDesdeAnterior.filter((r: any) => pmRelevante(r) && fechaReg(r) >= iso(inicioAnterior) && fechaReg(r) < finAnteriorExcl).length;
 
+    // Desmovilizados según flota_presencia (fecha de salida cumplida): se suman a la lista fija, para no tener que editar el código en cada salida.
+    // Si la lectura falla, el correo sale igual con la lista fija.
+    const salidas = await get(`flota_presencia?select=sigla&hasta=lte.${new Date().toISOString().slice(0, 10)}`).catch(() => []);
+    // Solo para los pendientes de hoy: lo ejecutado en la semana, antes de salir, se sigue contando.
+    const FUERA_DE_FAENA = new Set<string>([...EXCLUIDOS, ...salidas.map((p: any) => p.sigla)]);
+
     // ── COMPONENTES EN RIESGO ALTO (Nivel 1 de "alerta predictiva", 2026-09-01) ──
     // No se reimplementa el Índice de Riesgo acá: la señal de vida útil
     // requiere estimar el horómetro de instalación (horomEnFecha/
@@ -183,20 +189,20 @@ Deno.serve(async (req) => {
     // nunca puede decir algo distinto de lo que se ve en pantalla.
     const compsRiesgo = await get('componentes_mayores?select=sigla,comp,riesgoNivel,riesgoTip');
     const componentesRiesgoAlto = compsRiesgo
-      .filter((c: any) => c.riesgoNivel === '🔴 Alto' && c.sigla && !EXCLUIDOS.has(c.sigla))
+      .filter((c: any) => c.riesgoNivel === '🔴 Alto' && c.sigla && !FUERA_DE_FAENA.has(c.sigla))
       .sort((a: any, b: any) => (a.sigla < b.sigla ? -1 : a.sigla > b.sigla ? 1 : 0));
 
     // ── Snapshot de pendientes de fondo (solo contador, sin tabla —
     // el detalle línea por línea ya lo manda alerta-pm todos los días) ────
     const backlog = await get('correctivos?select=sigla&estadoOT=eq.Pendiente');
-    const backlogCount = backlog.filter((o: any) => o.sigla && !EXCLUIDOS.has(o.sigla)).length;
+    const backlogCount = backlog.filter((o: any) => o.sigla && !FUERA_DE_FAENA.has(o.sigla)).length;
 
     const fueraServicio = await get(
       `correctivos?select=sigla,fechaEntrada&estatusEq=eq.${encodeURIComponent('Fuera de Servicio')}&fechaSalida=is.null`
     );
     const hoyMs = hoy.getTime();
     const fueraServicioProlongadoCount = fueraServicio
-      .filter((f: any) => f.fechaEntrada && !EXCLUIDOS.has(f.sigla))
+      .filter((f: any) => f.fechaEntrada && !FUERA_DE_FAENA.has(f.sigla))
       .filter((f: any) => Math.round((hoyMs - new Date(f.fechaEntrada + 'T00:00:00').getTime()) / 86400000) >= 14)
       .length;
 
@@ -206,7 +212,7 @@ Deno.serve(async (req) => {
     // hallazgo ya corregido en alerta-pm (sección 3) pero que nunca llegó a este correo.
     const vencs = await get('vencimientos?select=sigla,proxima,periodicidadMeses');
     const vencsCriticosCount = vencs.filter((v: any) => {
-      if (v.sigla && EXCLUIDOS.has(v.sigla)) return false;
+      if (v.sigla && FUERA_DE_FAENA.has(v.sigla)) return false;
       if (!v.proxima) return !!v.periodicidadMeses;
       const dias = Math.round((new Date(v.proxima + 'T00:00:00').getTime() - hoyMs) / 86400000);
       return dias <= 30;

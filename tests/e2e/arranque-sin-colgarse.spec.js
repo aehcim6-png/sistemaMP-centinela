@@ -39,7 +39,7 @@ test('arranque normal: no aparece ningún aviso', async ({ page }) => {
   await page.locator('#li_email').fill('admin@test.com');
   await page.locator('#li_pass').fill('claveCorrecta123');
   await page.locator('#li_btn').click();
-  await page.locator('#s-dash').waitFor({ timeout: 15000 });
+  await page.locator('#s-hoy').waitFor({ timeout: 15000 });
   await page.waitForTimeout(4500);
   await expect(page.locator('#avisoCargaLenta')).toHaveCount(0);
 });

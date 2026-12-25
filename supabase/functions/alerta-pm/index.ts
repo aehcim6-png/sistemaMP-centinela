@@ -61,7 +61,7 @@
 // Pensada para correr una vez al día vía pg_cron (job 'alerta-pm-diaria').
 // ============================================================
 
-const EXCLUIDOS = new Set(['BD-8708', 'CA-5137', 'CA-5140', 'CN-9506']); // decomisionados
+const EXCLUIDOS_FIJOS = new Set(['BD-8708', 'CA-5137', 'CA-5140', 'CN-9506']); // decomisionados
 
 // Mismos umbrales y misma lógica que C.frescuraLectura() en logic.js (copia a
 // mano, como el resto de este archivo; hay un test que compara ambos): lectura
@@ -276,6 +276,11 @@ Deno.serve(async (req) => {
     const DESTINATARIOS_WHATSAPP = whatsappCfg.length > 0
       ? whatsappCfg
       : (Deno.env.get('ALERTA_PM_WHATSAPP_DESTINATARIOS') || '').split(',').map((e) => e.trim()).filter(Boolean);
+
+    // Desmovilizados según flota_presencia (fecha de salida cumplida): se suman a la lista fija, para no tener que editar el código en cada salida.
+    // Si la lectura falla, el correo sale igual con la lista fija.
+    const salidas = await get(`flota_presencia?select=sigla&hasta=lte.${new Date().toISOString().slice(0, 10)}`).catch(() => []);
+    const EXCLUIDOS = new Set<string>([...EXCLUIDOS_FIJOS, ...salidas.map((p: any) => p.sigla)]);
 
     let secciones = '';
     let totalItems = 0;

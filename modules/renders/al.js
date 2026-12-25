@@ -3,7 +3,7 @@
 // — Dashboard/Alertas/Aceite/Buscador) — ver nota de migración en mov.js
 // (primera tanda, mismo patrón).
 export function renderAl() {
-  const eq = S.g('eq') || [], al = S.g('al') || [];
+  const eq = eqFaena(), al = S.g('al') || [];
   const data = eq.map(e => {
     const f = e.frecPM || 250, unidad = e.unidad === 'km' ? 'km' : 'h';
     const p4 = C.proxPM(e.horomActual, f * 8);
