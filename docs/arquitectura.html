@@ -4050,6 +4050,9 @@ deno run --allow-net --allow-env --allow-read scripts/restaurar-backup.ts \
   <h3 id="d-263">263. La ficha del equipo toma la última lectura del historial (2026-12-23)</h3>
   <p>Las lecturas cargadas por WhatsApp, fotos o planillas quedaban en <code>historial_horometros</code> sin pasar a la ficha. <code>C.recalcAll</code> usa ahora <code>lecturaNuevaParaFicha</code>: toma la más nueva que sea creíble. <b>Límite:</b> corre al abrir la app.</p>
 
+  <h3 id="d-264">264. Aviso de PM vencida sin registrar (2026-12-28)</h3>
+  <p>«Hoy» muestra los hitos de PM que un equipo ya pasó y nadie anotó (<code>C.pmSinRegistrar</code>), con botón para registrar. No cambia el programa. Además, <code>proxPM</code> ya no da por cubierto un hito a más de medio ciclo base por delante de donde se hizo el PM (bus BS-5752), y <code>recalc</code> da por cubierto el «hito pendiente» marcado a mano cuando hay un PM posterior.</p>
+
 <h2 id="d-189">Lo que decidimos NO hacer (y por qué)</h2>
   <ul>
     <li><b>No backend propio</b>: solo se justifica si aparece una razón concreta (una regla de

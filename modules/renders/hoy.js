@@ -14,6 +14,10 @@ export async function hoyHorometro(sigla) {
   const s = $('hEq'); if (s && sigla) { s.value = sigla; _horomChequear(); }
 }
 
+export async function hoyRegistrarPM(sigla) {
+  await _cargarModuloLazy('reg'); addReg(); const s = $('rEq'); if (s) { s.value = sigla; s.dispatchEvent(new Event('change')); }
+}
+
 // Datos de la pantalla, sin dibujar.
 export function hoyDatos(hoy) {
   const eqs = eqFaena(), porSigla = {}; eqs.forEach(e => { porSigla[e.sigla] = e; });
@@ -26,6 +30,10 @@ export function hoyDatos(hoy) {
   detenidos.sort((a, b) => b.dias - a.dias);
   const pm = eqs.filter(e => e.diasParaPM <= HOY_DIAS_PM).sort((a, b) => a.diasParaPM - b.diasParaPM)
     .map(e => ({ sigla: e.sigla, dias: e.diasParaPM, tipo: e.tipoPM, faltan: e.hrsRestantes, unidad: e.unidad === 'km' ? 'km' : 'h', detenido: !!vistos[e.sigla], lecturaDias: C.frescuraLectura(e, hoyISO).dias }));
+  // Las que ya salen VENCIDA arriba (hito pendiente marcado a mano) no se repiten.
+  const regs = {}; (S.g('reg') || []).forEach(r => { if (r && porSigla[r.equipo]) (regs[r.equipo] = regs[r.equipo] || []).push(r); });
+  const sinReg = eqs.filter(e => !(e.horomProxPM < e.horomActual)).map(e => ({ e, x: C.pmSinRegistrar(e, regs[e.sigla]) })).filter(o => o.x)
+    .map(o => ({ sigla: o.e.sigla, unidad: o.e.unidad === 'km' ? 'km' : 'h', orden: o.x.pasada / (o.e.frecPM || 250), detenido: !!vistos[o.e.sigla], ...o.x })).sort((a, b) => b.orden - a.orden);
   const horom = eqs.map(e => ({ sigla: e.sigla, fr: C.frescuraLectura(e, hoyISO) })).filter(x => x.fr.nivel !== 'vigente')
     .map(x => ({ sigla: x.sigla, dias: x.fr.dias, grave: x.fr.nivel !== 'atrasada', detenido: !!vistos[x.sigla] })).sort((a, b) => (b.dias ?? 1e9) - (a.dias ?? 1e9));
   const venc = S.g('venc') || {}, grupos = {};
@@ -40,7 +48,7 @@ export function hoyDatos(hoy) {
   const vencs = Object.values(grupos).sort((a, b) => a.dias - b.dias);
   const pend = ot.filter(o => o && porSigla[o.sigla] && (o.estadoOT === 'Pendiente' || o.estadoOT === 'En Ejecución') && !(o.estatusEq === 'Fuera de Servicio' && !o.fechaSalida))
     .map(o => ({ sigla: o.sigla, txt: o.sintoma || 'Sin descripción', fecha: String(o.fechaEntrada || o.fecha || '').slice(0, 10) })).sort((a, b) => (a.fecha < b.fecha ? -1 : 1));
-  return { total: eqs.length, detenidos, pm, horom, vencs, pend };
+  return { total: eqs.length, detenidos, pm, sinReg, horom, vencs, pend };
 }
 
 const _hSig = s => '<button type="button" class="hoy-sig" onclick="hoyFicha(\'' + _hE(s).replace(/'/g, "\\'") + '\')" title="Abrir la ficha del equipo">' + _hE(s) + '</button>';
@@ -64,13 +72,14 @@ export function renderHoy() {
     '.hoy-reg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}.hoy-reg button{min-height:64px;font-size:15px;font-weight:700;border-radius:10px;padding:8px;white-space:normal}' +
     '.hoy-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:16px;align-items:start}.hoy-b{margin:0}.hoy-h{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;font-weight:700;margin:0 0 6px;color:var(--tx)}.hoy-n{font-size:22px;font-weight:800}' +
     '.hoy-fila{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--bd);font-size:13px}.hoy-txt{color:var(--tx2);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.hoy-txt.todo{display:block}.hoy-der{font-weight:700;text-align:right;white-space:nowrap}' +
-    '.hoy-sig{background:none;border:0;padding:6px 0;color:var(--ac);font:700 13px var(--mono,monospace);cursor:pointer;text-align:left}.hoy-sig:hover{text-decoration:underline}.hoy-vacio{padding:12px 0;font-size:13px;color:var(--tx2)}.hoy-pie{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.hoy-pie:empty{display:none}' +
+    '.hoy-sig{background:none;border:0;padding:6px 0;color:var(--ac);font:700 13px var(--mono,monospace);cursor:pointer;text-align:left}.hoy-sig:hover{text-decoration:underline}.hoy-vacio{padding:12px 0;font-size:13px;color:var(--tx2)}.hoy-pie{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.hoy-pie:empty{display:none}#hoy-sinreg .hoy-txt{display:block}' +
     '.hoy-ven{padding:8px 0;border-top:1px solid var(--bd);font-size:13px}.hoy-ven .hoy-sig{margin-right:12px}</style>' +
     '<div class="sec-h"><div><div class="sec-t">Hoy</div><div class="sec-s">' + _hE(fecha.charAt(0).toUpperCase() + fecha.slice(1)) + ' · ' + d.total + ' equipos en faena</div></div></div>' +
     (ed ? '<div class="hoy-reg"><button type="button" class="btn" onclick="hoyHorometro()">Anotar horómetro</button><button type="button" class="btn" onclick="addReg()">Registrar PM</button><button type="button" class="btn" onclick="addOTRapido()">Reportar falla</button></div>' : '') +
     '<div class="hoy-g">' +
     _hBloque('det', 'Equipos detenidos', d.detenidos.length, d.detenidos.map(x => _hFila(_hSig(x.sigla), _hE(x.motivo), x.dias === 0 ? 'desde hoy' : _hDias(x.dias), 'var(--danger)')), 'Ningún equipo detenido.', ir('ot', 'Correctivos'), 'var(--danger)') +
     _hBloque('pm', 'Mantenciones de los próximos ' + HOY_DIAS_PM + ' días', d.pm.length, d.pm.map(x => _hFila(_hSig(x.sigla), _hE(x.tipo) + ' · ' + (x.faltan < 0 ? 'pasado por ' + fn(Math.round(-x.faltan)) : 'faltan ' + fn(Math.round(x.faltan))) + ' ' + x.unidad + (x.detenido ? ' · <b style="color:var(--danger)">detenido</b>' : '') + (x.lecturaDias > C.DIAS_LECTURA_VIGENTE ? ' · horómetro de hace ' + x.lecturaDias + ' d' : ''), x.dias < 0 ? 'VENCIDA' : x.dias === 0 ? 'hoy' : _hDias(x.dias), x.dias <= 7 ? 'var(--danger)' : 'var(--warn)')), 'Ninguna mantención en los próximos ' + HOY_DIAS_PM + ' días.', ir('plani', 'Planificación'), urg ? 'var(--danger)' : 'var(--warn)') +
+    _hBloque('sinreg', 'PM vencidas sin registrar', d.sinReg.length, d.sinReg.map(x => _hFila(_hSig(x.sigla), '<b>' + _hE(x.tipo) + ' de ' + fn(x.hito) + ' ' + x.unidad + '</b> · pasada por ' + fn(Math.round(x.pasada)) + ' ' + x.unidad + (x.detenido ? ' · <b style="color:var(--danger)">detenido</b>' : '') + '<br>' + (x.ultimo ? 'Última: ' + _hE(x.ultimo.tipo || 'PM') + ' a ' + fn(Math.round(x.ultimo.horom)) + ' ' + x.unidad : 'Sin ninguna PM registrada'), ed ? '<button type="button" class="btn-s" onclick="hoyRegistrarPM(\'' + _hE(x.sigla).replace(/'/g, "\\'") + '\')">Registrar</button>' : '')), 'Todas las PM cumplidas están registradas.', d.sinReg.length ? '<span style="font-size:12px;color:var(--tx2)">Si ya se hizo, regístrala. Si no se ha hecho, está vencida.</span>' : '', 'var(--danger)') +
     _hBloque('hor', 'Horómetros por actualizar', d.horom.length, d.horom.map(x => _hFila(_hSig(x.sigla), (x.dias == null ? 'Sin horómetro cargado' : 'Última lectura hace ' + _hDias(x.dias)) + (x.grave ? ' · sin PM calculado' : '') + (x.detenido ? ' · detenido' : ''), ed ? '<button type="button" class="btn-s" onclick="hoyHorometro(\'' + _hE(x.sigla).replace(/'/g, "\\'") + '\')">Anotar</button>' : '')), 'Todos con lectura de los últimos ' + C.DIAS_LECTURA_VIGENTE + ' días.', ir('hist', 'Horómetros'), 'var(--warn)') +
     _hBloque('ven', 'Documentos vencidos o por vencer', venN, d.vencs.map(g => '<div class="hoy-ven"><div style="display:flex;justify-content:space-between;gap:10px"><b>' + _hE(g.tipo) + '</b><b style="color:' + (g.dias < 0 ? 'var(--danger)' : 'var(--warn)') + '">' + (g.dias < 0 ? 'vencido hace ' + _hDias(-g.dias) : g.dias === 0 ? 'vence hoy' : 'vence en ' + _hDias(g.dias)) + '</b></div>' + g.siglas.map(_hSig).join('') + '</div>'), 'Nada vence en 30 días.', ir('venc', 'Vencimientos'), d.vencs.some(g => g.dias < 0) ? 'var(--danger)' : 'var(--warn)') +
     _hBloque('pen', 'Trabajos pendientes', d.pend.length, d.pend.map(x => _hFila(_hSig(x.sigla), _hE(x.txt), x.fecha ? x.fecha.slice(8, 10) + '-' + x.fecha.slice(5, 7) : '')), 'Sin correctivos pendientes.', ir('ot', 'Correctivos')) +
@@ -82,3 +91,4 @@ window.hoyDatos = hoyDatos;
 window.hoyFicha = hoyFicha;
 window.hoyVerTodos = hoyVerTodos;
 window.hoyHorometro = hoyHorometro;
+window.hoyRegistrarPM = hoyRegistrarPM;

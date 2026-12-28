@@ -1142,7 +1142,7 @@ El TBO (*Time Between Overhaul*, tiempo entre cambios mayores) viene de un archi
 - **De dónde viene:** 🔵 Regla de la casa, a partir de la pauta del fabricante: el hito se repite cada `frecPM` (250 h por defecto); un múltiplo de 8 × f es **PM4**, de 4 × f **PM3**, de 2 × f **PM2** y el resto **PM1**. Las pautas son acumulativas (el PM2 incluye el PM1).
 - **Cómo lo calcula aquí:** la grilla de hitos (múltiplos de f desde el horómetro cero) es siempre fija: un PM hecho un poco antes o después no corre el calendario. Si un PM se hizo *anticipado*, el hito cubierto no se vuelve a pedir; ese hito no puede estar más de f ÷ 4 por delante del horómetro actual (corta casos imposibles). Estados por días: **vencida** (< 0), **urgente** (hasta 7), **próxima** (hasta 30), **al día**. Un hito pendiente que el usuario marca a mano (con motivo obligatorio) gana si es más temprano.
 - **Dónde se ve:** Equipos, Registro PM, Dashboard, Planificador.
-- **Código:** `C.tipoPM`, `C.tierMultPM`, `C.proxPM`, `C.estado`, `C.alertaPM4`, `C.recalc`, `validarMotivoPmPendiente`.
+- **Código:** `C.tipoPM`, `C.tierMultPM`, `C.proxPM`, `C.pmSinRegistrar`, `C.estado`, `C.alertaPM4`, `C.recalc`, `validarMotivoPmPendiente`.
 
 ### J2. Duración estimada de un PM (HH plan)
 - **Tipo:** estimador.

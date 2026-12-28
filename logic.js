@@ -46,7 +46,10 @@ const C = {
     const grilla=Math.ceil(h/freq)*freq;
     if(horomUltimoPM==null||horomUltimoPM<0)return grilla;
     const cicloPropio=freq*this.tierMultPM(tipoUltimoPM);
-    const hitoCubierto=Math.round(horomUltimoPM/cicloPropio)*cicloPropio;
+    let hitoCubierto=Math.round(horomUltimoPM/cicloPropio)*cicloPropio;
+    // El redondeo al ciclo propio también inventaba hitos adelante del PM mismo: bus BS-5752, PM2 en 452.137 km → «cubría» 460.000 y, al acercarse, pedía 470.000 (2026-12-28).
+    // Un PM cubre a lo más medio ciclo base por delante de donde se hizo; si no, vale el hito base más cercano.
+    if(hitoCubierto-horomUltimoPM>freq/2)hitoCubierto=Math.round(horomUltimoPM/freq)*freq;
     if(hitoCubierto-h>freq/4)return grilla;
     const siguienteSiAnticipado=hitoCubierto+freq;
     return siguienteSiAnticipado>grilla?siguienteSiAnticipado:grilla;
@@ -113,7 +116,8 @@ const C = {
   recalc(e,ritmoDia,horomUltimoPM,tipoUltimoPM){
     const pAuto=this.proxPM(e.horomActual,e.frecPM||250,horomUltimoPM,tipoUltimoPM);
     const pManual=e.pmPendienteManual;
-    const p=(pManual>0&&pManual<pAuto)?pManual:pAuto;
+    // Un PM posterior al hito marcado ya lo cubre, aunque se haya cargado sin pasar por el formulario (que es quien lo limpia).
+    const p=(pManual>0&&pManual<pAuto&&!(horomUltimoPM>=pManual))?pManual:pAuto;
     const hr=p-e.horomActual;
     const ritmo=(ritmoDia&&ritmoDia>0)?ritmoDia:(e.hrsDia>0?e.hrsDia:0);
     const d=ritmo>0?Math.round(hr/ritmo):999;
@@ -133,6 +137,23 @@ const C = {
     e.fechaProxPM=new Date(hoy.getTime()+d*864e5).toISOString().slice(0,10);
     const s=this.estado(d);e.estado=s.i+' '+s.t;
     return e;
+  },
+  // PM que el equipo ya pasó y nadie registró (2026-12-28). proxPM salta al hito siguiente porque con los números solos no se distingue «no se hizo» de «no se anotó»;
+  // esto no cambia el programa, solo lo avisa. regs = PM de ESE equipo. Cada PM cubre el hito base más cercano a donde se hizo. Devuelve null si está al día.
+  pmSinRegistrar(e,regs){
+    const h=Number(e&&e.horomActual),f=Number(e&&e.frecPM)||250;
+    if(!(h>0))return null;
+    const hito=Math.floor(h/f)*f;
+    if(!(hito>0))return null;
+    let ult=null;
+    (regs||[]).forEach(r=>{
+      const hr=Number(r&&r.horomReal);
+      if(!(hr>0)||hr>h+f/2||(r.tipoPM&&!/^PM/i.test(String(r.tipoPM).trim())))return;
+      if(!ult||hr>ult.horom)ult={horom:hr,tipo:r.tipoPM||null};
+    });
+    const cubierto=ult?Math.round(ult.horom/f)*f:0;
+    if(cubierto>=hito)return null;
+    return{hito,tipo:this.tipoPM(hito,f),pasada:h-hito,ultimo:ult,cuantas:Math.round((hito-cubierto)/f)};
   },
   // MTBF real: promedio de horas de operación ENTRE fallas sucesivas, usando el
   // horómetro real registrado en cada falla (ot.horom) — no "horómetro actual del
