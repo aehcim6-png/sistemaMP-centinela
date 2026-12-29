@@ -1428,7 +1428,7 @@
     <li><b>De dónde viene:</b> 🔵 Regla de la casa, a partir de la pauta del fabricante: el hito se repite cada <code>frecPM</code> (250 h por defecto); un múltiplo de 8 × f es <b>PM4</b>, de 4 × f <b>PM3</b>, de 2 × f <b>PM2</b> y el resto <b>PM1</b>. Las pautas son acumulativas (el PM2 incluye el PM1).</li>
     <li><b>Cómo lo calcula aquí:</b> la grilla de hitos (múltiplos de f desde el horómetro cero) es siempre fija: un PM hecho un poco antes o después no corre el calendario. Si un PM se hizo <i>anticipado</i>, el hito cubierto no se vuelve a pedir; ese hito no puede estar más de f ÷ 4 por delante del horómetro actual (corta casos imposibles). Estados por días: <b>vencida</b> (&lt; 0), <b>urgente</b> (hasta 7), <b>próxima</b> (hasta 30), <b>al día</b>. Un hito pendiente que el usuario marca a mano (con motivo obligatorio) gana si es más temprano.</li>
     <li><b>Dónde se ve:</b> Equipos, Registro PM, Dashboard, Planificador.</li>
-    <li><b>Código:</b> <code>C.tipoPM</code>, <code>C.tierMultPM</code>, <code>C.proxPM</code>, <code>C.pmSinRegistrar</code>, <code>C.estado</code>, <code>C.alertaPM4</code>, <code>C.recalc</code>, <code>validarMotivoPmPendiente</code>.</li>
+    <li><b>Código:</b> <code>C.tipoPM</code>, <code>C.tierMultPM</code>, <code>C.proxPM</code>, <code>C.pmSinRegistrar</code>, <code>historiaEquipo</code> (historia de un equipo en una sola lista, solo ordena lo guardado), <code>C.estado</code>, <code>C.alertaPM4</code>, <code>C.recalc</code>, <code>validarMotivoPmPendiente</code>.</li>
   </ul>
 
   <h3 id="d-127">J2. Duración estimada de un PM (HH plan)</h3>

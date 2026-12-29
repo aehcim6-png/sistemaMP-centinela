@@ -6,7 +6,11 @@ const HOY_DIAS_PM = 7, HOY_TOPE = 8;
 const _hAbiertos = {};
 
 export function hoyFicha(sigla) {
-  return Promise.resolve(go('buscar')).then(() => { const s = $('fBuscarEq'); if (s) { s.value = sigla; renders.buscar(); } });
+  return Promise.resolve(go('buscar')).then(() => { const s = $('fBuscarEq'); if (!s) return;
+    // Historia completa: sin los filtros de fecha o lubricante que hayan quedado de una búsqueda anterior.
+    ['fBuscarAnio', 'fBuscarDesde', 'fBuscarHasta', 'fBuscarLub'].forEach(id => { const f = $(id); if (f) f.value = ''; });
+    s.value = sigla; renders.buscar();
+    const h = $('historiaEq'); if (h) h.scrollIntoView({ block: 'start' }); });
 }
 export function hoyVerTodos(id) { _hAbiertos[id] = !_hAbiertos[id]; renderHoy(); }
 export async function hoyHorometro(sigla) {

@@ -4053,6 +4053,9 @@ deno run --allow-net --allow-env --allow-read scripts/restaurar-backup.ts \
   <h3 id="d-264">264. Aviso de PM vencida sin registrar (2026-12-28)</h3>
   <p>«Hoy» muestra los hitos de PM que un equipo ya pasó y nadie anotó (<code>C.pmSinRegistrar</code>), con botón para registrar. No cambia el programa. Además, <code>proxPM</code> ya no da por cubierto un hito a más de medio ciclo base por delante de donde se hizo el PM (bus BS-5752), y <code>recalc</code> da por cubierto el «hito pendiente» marcado a mano cuando hay un PM posterior.</p>
 
+  <h3 id="d-265">265. Tocar un equipo y ver su historia (2026-12-29)</h3>
+  <p>«Equipos» parte con un botón por equipo (los desmovilizados, plegados aparte). Al tocarlo se abre su ficha en Buscar, sin filtros de fecha anteriores, y lo primero es la historia en una sola lista: PM, correctivos, otros trabajos, cambios de componentes y neumáticos y alertas de aceite, de lo más nuevo a lo más antiguo, con filtros y «Ver más». La arma <code>historiaEquipo</code> (<code>logic.js</code>), que solo ordena lo ya guardado.</p>
+
 <h2 id="d-189">Lo que decidimos NO hacer (y por qué)</h2>
   <ul>
     <li><b>No backend propio</b>: solo se justifica si aparece una razón concreta (una regla de

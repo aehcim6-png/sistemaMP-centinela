@@ -963,6 +963,29 @@ function fodaSugerencias(e){
 // Servicio' (ver esFallaMTBF, más arriba). Solo tipoEvento==='Falla
 // Catastrófica' cuenta como falla real — 'Cambio Componente Mayor' es un
 // reemplazo preventivo/planificado, no una falla, y no debe inflar el conteo.
+// Historia de UN equipo en una sola lista (2026-12-29): PM, órdenes, historial antiguo, informes de falla, componentes, neumáticos y alertas de aceite, de lo más nuevo a lo más antiguo.
+// Solo ordena lo que ya está guardado. Lo que no tiene fecha válida no se inventa: queda fuera y se cuenta en «sinFecha». Una misma nota repetida el mismo día (orden vigente e historial) sale una vez.
+function historiaEquipo(sigla,d){
+  d=d||{};var out=[],vistos={},sinFecha=0;
+  var add=function(clase,fecha,titulo,texto,horom,dur){
+    var f=String(fecha||'').slice(0,10);titulo=String(titulo||'').trim();texto=String(texto||'').trim();
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(f)){sinFecha++;return;}
+    var k=f+'|'+clase+'|'+(clase==='pm'?titulo+'|'+(horom||'')+'|':'')+(texto||titulo).toLowerCase().replace(/\s+/g,' ');
+    if(vistos[k])return;vistos[k]=1;
+    out.push({clase:clase,fecha:f,titulo:titulo,texto:texto,horom:Number(horom)>0?Number(horom):null,dur:dur&&dur!=='—'?String(dur):''});
+  };
+  var une=function(a,b){a=String(a||'').trim();b=String(b||'').trim();return b&&a.toLowerCase().indexOf(b.toLowerCase())<0?(a?a+' → '+b:b):a;};
+  (d.reg||[]).forEach(function(r){if(r&&r.equipo===sigla)add('pm',r.fechaEntrada||r.fechaEjec,r.tipoPM||'PM',r.obs,r.horomReal,r.duracion);});
+  (d.ot||[]).forEach(function(o){if(o&&o.sigla===sigla)add(esFallaMTBF(o)?'falla':'trabajo',o.fecha||o.fechaEntrada,o.componente||o.sistema||o.tipo,une(o.sintoma,o.solucion),o.horom,o.duracion);});
+  (d.otHist||[]).forEach(function(o){if(o&&o.sigla===sigla)add(esFallaOTHist(o)?'falla':'trabajo',o.fecha,o.sistema||o.tipoInt||'Trabajo',o.descripcion||o.observacion,o.horometro,'');});
+  (d.informes||[]).forEach(function(i){if(i&&i.sigla===sigla)add('falla',i.fecha,'Informe: '+(i.componente||i.tipoEvento||''),i.descripcion,i.horometroActual,'');});
+  (d.compHist||[]).forEach(function(c){if(c&&c.sigla===sigla)add('cambio',c.fechaInst,c.comp||'Componente',c.obs,c.horomInstalacion,'');});
+  (d.neuHist||[]).forEach(function(n){if(n&&n.sigla===sigla)add('cambio',n.fecha,'Neumático'+(n.posicion?' pos. '+n.posicion:''),n.obs,n.horom,'');});
+  (d.aceite||[]).forEach(function(a){if(a&&(a._sigla||a.sigla)===sigla&&/ALERTA|PRECAU/i.test(a.estado||''))add('aceite',a.fecha,'Aceite '+(a.componente||'')+': '+a.estado,a.comentario||a.obs,null,'');});
+  out.sort(function(a,b){return b.fecha<a.fecha?-1:b.fecha>a.fecha?1:0;});
+  return {filas:out,sinFecha:sinFecha};
+}
+
 function _informesFallaComoOt(informesFalla){
   return (informesFalla||[]).filter(function(i){return i&&i.sigla&&i.tipoEvento==='Falla Catastrófica';}).map(function(i){
     return{sigla:i.sigla,fecha:i.fecha,horom:i.horometroActual,tipo:'Correctivo',claseOT:'correctiva',componente:i.componente,sintoma:i.descripcion,estadoOT:'Cerrada'};
@@ -14193,6 +14216,7 @@ if (typeof window !== 'undefined') {
   window.lubConsumoPeriodo = lubConsumoPeriodo;
   window.lubConsumoResumen = lubConsumoResumen;
   window.lubConsumoMensualEfectivo = lubConsumoMensualEfectivo;
+  window.historiaEquipo = historiaEquipo;
   window.MOM_PROCESO = MOM_PROCESO;
   window.MOM_LETRAS = MOM_LETRAS;
   window.MOM_LETRAS_NOMBRE = MOM_LETRAS_NOMBRE;
@@ -15555,7 +15579,7 @@ if (typeof module !== 'undefined' && module.exports) {
     TBO_FAMILIAS, TBO_FUERA, TBO_ITEMS, TBO_REGLAS_COMPRA, TBO_SUGERIDO, tboNormalizarPN, tboClaseModelo, tboFamiliaDeCompra, tboUnirCompras, tboCruzarCompras, tboFamiliaDeClase, tboPlanEquipo, tboCruzarSugerido,
     clasificacionPendienteOT, resumenClasificacionOT, repararMojibake,
     sistemasDeTexto, sistemasCubiertosPorPM, calidadEjecucionPM, _lecturaRazonCE, _relativoCE, _fraccionDiasConFallaCE, validarPMCompleto, estadoPMCompleto,
-    C, fd, fn, escapeHtml, csvCeldaSegura, excelValorCelda, excelNombreHoja, excelHojasDesdeTablas, kilometrajeAnalizar, pestanaDesdeHash, enlacePestana, excelCodigoEstado,
+    historiaEquipo, C, fd, fn, escapeHtml, csvCeldaSegura, excelValorCelda, excelNombreHoja, excelHojasDesdeTablas, kilometrajeAnalizar, pestanaDesdeHash, enlacePestana, excelCodigoEstado,
     _tokensMaterial, _scoreMaterial, precioMaterial,
     esLubricante, vencReglaDefault, vencCalcProximo, vencEstado, SINIESTRO_PLAZO_DIAS, SINIESTRO_AVISO_DIAS, SINIESTRO_TIPOS, SINIESTRO_ESTADOS, SINIESTRO_RESULTADOS, SINIESTRO_DOCUMENTOS, siniestroPlazo, siniestroDocumentos, siniestroNombreArchivo, siniestroDocsEquipo, bitacoraMantenimiento, siniestrosResumen,
     fechaEsPlausible, fechaEsAnterior, duracionHM, medianaPositiva, hhPlanEstimator,

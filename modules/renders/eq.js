@@ -19,6 +19,15 @@
 // (window._eqFiltroUrgente) y el botón pasa a enlazar directo a Alertas
 // PM4, que ya tiene el umbral correcto, ordenado por urgencia y con las
 // notas de repuestos por equipo.
+// Un botón por equipo: abre su historia completa (hoyFicha, hoy.js). Los desmovilizados también tienen botón, plegados aparte.
+function _eqBotonesHistoriaHTML(enFaena){
+  const b=e=>`<button type="button" class="eq-hist" onclick="hoyFicha('${escapeHtml(e.sigla)}')" style="min-height:52px;padding:8px 10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg3);color:var(--tx);cursor:pointer;text-align:left"><b style="display:block;font-size:15px;color:var(--ac)">${escapeHtml(e.sigla)}</b><span style="font-size:11px;color:var(--tx3)">${escapeHtml(e.modelo||e.tipo||'')}</span></button>`;
+  const g=l=>`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px">${l.map(b).join('')}</div>`;
+  const por=(x,y)=>String(x.sigla).localeCompare(String(y.sigla),'es',{numeric:true});
+  const act=new Set(enFaena.map(e=>e.sigla)),des=eqConDesm().filter(e=>e&&e.sigla&&!act.has(e.sigla));
+  return `<div id="eqHistoria" style="margin-bottom:16px"><div style="font-size:15px;font-weight:700;margin-bottom:8px">Toca un equipo para ver su historia</div>${g(enFaena.slice().sort(por))}`+
+    (des.length?`<details style="margin-top:10px"><summary style="cursor:pointer;font-size:13px;color:var(--tx2);min-height:32px">Desmovilizados (${des.length})</summary><div style="margin-top:8px">${g(des.sort(por))}</div></details>`:'')+'</div>';
+}
 export function renderEq(){
   const eq=C.recalcAll();
   const enFaena=eqFaena();   // los desmovilizados van en su propia tabla, abajo
@@ -27,6 +36,7 @@ export function renderEq(){
     <div class="sec-h"><div><div class="sec-t"><svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10" cy="10" r="3.2"/><line x1="10" y1="2" x2="10" y2="4.2"/><line x1="10" y1="15.8" x2="10" y2="18"/><line x1="2" y1="10" x2="4.2" y2="10"/><line x1="15.8" y1="10" x2="18" y2="10"/><line x1="4.8" y1="4.8" x2="6.3" y2="6.3"/><line x1="13.7" y1="13.7" x2="15.2" y2="15.2"/><line x1="4.8" y1="15.2" x2="6.3" y2="13.7"/><line x1="13.7" y1="6.3" x2="15.2" y2="4.8"/></svg> Control PM Dinámico — Equipos</div><div class="sec-s">${eq.length} equipos · Click en celda azul para editar</div></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="addEquipo()">+ Nuevo Equipo</button><button class="btn" style="background:var(--info,var(--info))" onclick="importarEquiposNuevos()">⬆️ Importar Flota CSV</button><input type="file" id="amortFile" accept=".xlsx,.xlsm" style="display:none" onchange="importarHorasAmortizar(event)"><button class="btn btn-o" onclick="document.getElementById('amortFile').click()" title="Carga la amortización por hora y la vida contable de cada equipo desde el listado Horas a Amortizar (Excel)">⬆️ Importar Horas a Amortizar</button><button class="btn btn-o" onclick="exportCSV('eq')"><svg viewBox="0 0 20 20" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="6,8 10,12 14,8"/><line x1="10" y1="2" x2="10" y2="12"/><polyline points="3,15 3,17 17,17 17,15"/></svg> CSV</button><button class="btn btn-o" style="color:var(--danger);border-color:var(--danger)" onclick="go('al')" title="Alerta de overhaul (8× frecPM) — con el umbral pensado para esa escala (horas restantes vs. frecPM), no el genérico de PM regular (días)">🔴 PM4 Urgentes (Alertas PM4)</button></div>
     </div>
+    ${_eqBotonesHistoriaHTML(enFaena)}
     <div class="help-tip">🔵 Celdas editables = click y escriba · ⚫ Celdas grises = se calculan solas · <svg viewBox="0 0 20 20" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="16" y2="6"/><path d="M7.5 6 V4 h5 V6" fill="none"/><polyline points="5.5,6 6.5,17 13.5,17 14.5,6"/><line x1="8.5" y1="9" x2="8.5" y2="14"/><line x1="11.5" y1="9" x2="11.5" y2="14"/></svg> = eliminar fila</div>
     <div class="toolbar">
       <select id="fTipo" onchange="renders.eq()"><option value="">Todos</option>${tipos.map(t=>`<option>${t}</option>`).join('')}</select>

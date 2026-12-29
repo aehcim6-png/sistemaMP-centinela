@@ -7659,6 +7659,9 @@ El usuario preguntó por qué «Hoy» pedía horómetros que ya había compartid
 Al pasar un hito sin PM anotada, `C.proxPM` pide el siguiente y nadie se enteraba (CN-7578 pasó 6.000 h, CN-9507 pasó 21.250 h). `C.pmSinRegistrar` (`logic.js`) lo detecta y «Hoy» lo muestra con botón para registrar. No cambia el programa: con los números solos no se distingue «no se hizo» de «no se anotó».
 - `proxPM`: un PM ya no cubre un hito a más de medio ciclo base por delante de donde se hizo (bus BS-5752: PM2 en 452.137 km saltaba de 460.000 a 470.000).
 - `recalc`: un PM posterior al «hito pendiente» marcado a mano lo da por cubierto, aunque no se haya cargado por el formulario.
+### 265. Tocar un equipo y ver su historia (2026-12-29)
+
+«Equipos» parte con un botón por equipo (los desmovilizados, plegados aparte). Al tocarlo se abre su ficha en Buscar, sin filtros de fecha anteriores, y lo primero es la historia en una sola lista: PM, correctivos, otros trabajos, cambios de componentes y neumáticos y alertas de aceite, de lo más nuevo a lo más antiguo, con filtros y «Ver más». La arma `historiaEquipo` (`logic.js`), que solo ordena lo ya guardado: una nota idéntica repetida el mismo día sale una vez y lo que no tiene fecha se cuenta al pie, no se inventa.
 ## Lo que decidimos NO hacer (y por qué)
 
 - **No backend propio**: agregar un servidor Node/Express entre el
