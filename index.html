@@ -647,7 +647,7 @@ body.dens-compact th{padding:6px 8px}
 <!-- ?v= es cache-busting: sin él el navegador seguía sirviendo el logic.js viejo
      y los arreglos de cálculo no aparecían aunque estuvieran desplegados.
      Subir esta fecha al cambiar logic.js. -->
-<script src="logic.js?v=2026-12-23b"></script>
+<script src="logic.js?v=2026-12-29a"></script>
 <!-- modules/store.js: motor de sincronización (S/_sbCache/TABLA_REAL/etc.),
      última pieza de la Fase 2 de modularización — se carga antes que las
      pestañas porque todas dependen de S, aunque en la práctica el orden
@@ -709,7 +709,7 @@ const _LAZY_VERS={
   cos:'2026-11-23a',
   destrabe:'2026-10-08',
   disp:'2026-11-19a',
-  eq:'2026-12-23a',
+  eq:'2026-12-29a',
   gantt:'2026-12-23a',
   hist:'2026-11-03a',
   histcomp:'2026-10-29a',
@@ -749,7 +749,7 @@ const _LAZY_VERS={
   // Dashboard quedaría vacío toda la sesión — se deja eager junto a dash
   // para que SIEMPRE esté disponible cuando cualquiera de esos lo pida.
   torre:'2026-12-23a',
-  buscar:'2026-12-23a',
+  buscar:'2026-12-29a',
   comp:'2026-10-24d',
   estadistica:'2026-10-18',
   tbo:'2026-11-23a',
@@ -809,7 +809,7 @@ const _LAZY_EXPORTS={
   venc:['renderVenc','_vencAbrirSelector','_vencFotoSeleccionada','edVenc','exportVencCSV','registrarSiniestro','saveSiniestro','sinCambiarEstado','sinDocumentos','sinMarcarDoc','sinBitacoraCSV'],
   // Segundo lote (2026-09-10) — ver comentario en _LAZY_VERS.
   torre:['_torreAbrirDrawer','_torreCerrarDrawer','renderTorre'],
-  buscar:['renderBuscar'],
+  buscar:['renderBuscar','historiaVer','historiaMas'],
   comp:['renderComp','edComp','addComp','saveNuevoComp','delComp','importCompCSV'],
   estadistica:['renderEstadistica','_estFallasCombinadas','_estMtbfPorComponente'],
   tbo:['renderTbo','tboCambiarTasa','tboCambiarAplic','crearOCDesdeTBO','confirmarOCDesdeTBO','tboCambiarParamOpt','tboCalcularPBoot','tboCambiarCostoDetUSD'],
@@ -895,7 +895,7 @@ function _instalarStubsLazy(){
 _instalarStubsLazy();
 </script>
 <script type="module" src="modules/renders/ace.js?v=2026-11-17a"></script>
-<script type="module" src="modules/renders/hoy.js?v=2026-12-23a"></script>
+<script type="module" src="modules/renders/hoy.js?v=2026-12-29a"></script>
 <script type="module" src="modules/renders/dash.js?v=2026-12-23a"></script>
 <script>
 // ============ DATA ============

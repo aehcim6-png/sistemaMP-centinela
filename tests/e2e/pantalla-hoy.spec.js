@@ -11,6 +11,7 @@ test('Hoy es la entrada: muestra lo pendiente de los equipos en faena, y se regi
     flota_presencia: [{ sigla: 'CN-4', hasta: iso(5), confirmado: true }],
     correctivos: [{ id: '11111111-1111-4111-8111-111111111111', sigla: 'CN-3', fecha: iso(2), fechaEntrada: iso(2), fechaSalida: null, estatusEq: 'Fuera de Servicio', estadoOT: 'Pendiente', tipo: 'Correctivo', sintoma: 'fuga <b>hidráulica</b>' },
       { id: '22222222-2222-4222-8222-222222222222', sigla: 'CN-4', fecha: iso(9), fechaEntrada: iso(9), fechaSalida: null, estatusEq: 'Fuera de Servicio', estadoOT: 'Pendiente', tipo: 'Correctivo', sintoma: 'x' }],
+    registros_pm: [{ id: '33333333-3333-4333-8333-333333333333', equipo: 'CN-1', tipoPM: 'PM1', fechaEntrada: iso(20), horomReal: 740 }, { id: '44444444-4444-4444-8444-444444444444', equipo: 'CN-3', tipoPM: 'PM1', fechaEntrada: iso(30), horomReal: 745 }],
     vencimientos: [{ sigla: 'CN-1', vencTipo: 'Seguro', ultima: iso(370), proxima: iso(5), periodicidadMeses: 12 }, { sigla: 'CN-4', vencTipo: 'Seguro', ultima: iso(370), proxima: iso(5), periodicidadMeses: 12 }],
   };
   await mockSupabase(page, { loginOk: true, role: 'admin', nombre: 'Admin Test' });
@@ -29,12 +30,17 @@ test('Hoy es la entrada: muestra lo pendiente de los equipos en faena, y se regi
   await expect(page.locator('#hoy-det')).toContainText('CN-3', { timeout: 30000 });
   await expect(page.locator('#hoy-det')).toContainText('fuga <b>hidráulica</b>');   // el texto se escapa
   await expect(page.locator('#hoy-pm')).toContainText('CN-1');
+  await expect(page.locator('#hoy-sinreg')).toContainText('PM3 de 1.000 h');              // CN-3 pasó 1.000 y su última PM fue a 745
+  await expect(page.locator('#hoy-sinreg')).not.toContainText('CN-1');
   await expect(page.locator('#hoy-hor')).toContainText('CN-2');
   await expect(page.locator('#hoy-ven')).toContainText('vencido hace 5 días');
   await expect(page.locator('#s-hoy')).not.toContainText('CN-4');                    // desmovilizado
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await page.locator('#hoy-hor .hoy-fila', { hasText: 'CN-2' }).getByRole('button', { name: 'Anotar' }).click();
   await expect(page.locator('#hEq')).toHaveValue('CN-2');
+  await page.evaluate(() => cm());
+  await page.locator('#hoy-sinreg .hoy-fila', { hasText: 'CN-3' }).getByRole('button', { name: 'Registrar' }).click();
+  await expect(page.locator('#rEq')).toHaveValue('CN-3');
   await page.evaluate(() => cm());
   await page.locator('#hoy-pm .hoy-sig', { hasText: 'CN-1' }).click();
   await expect(page.locator('#fBuscarEq')).toHaveValue('CN-1');

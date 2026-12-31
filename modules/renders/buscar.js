@@ -340,6 +340,30 @@ function _buscarOrganizar(){
   });
 }
 
+// Historia del equipo en una sola lista (historiaEquipo, logic.js): lo primero que se ve en la ficha.
+var _HE_CLASES={pm:['Mantención','var(--ok)'],falla:['Correctivo','var(--danger)'],cambio:['Cambio','var(--ac)'],trabajo:['Trabajo','var(--tx3)'],aceite:['Aceite','var(--w)']};
+var _heVer={sigla:'',clase:'',n:30};
+export function historiaVer(clase){_heVer.clase=clase;_heVer.n=30;renders.buscar();}
+export function historiaMas(){_heVer.n+=50;renders.buscar();}
+function _historiaHTML(sigla,inRange){
+  if(_heVer.sigla!==sigla)_heVer={sigla:sigla,clase:'',n:30};
+  var h=historiaEquipo(sigla,{reg:S.g('reg'),ot:S.g('ot'),otHist:S.g('otHist'),informes:S.g('informesFalla'),compHist:S.g('compHist'),neuHist:S.g('neuHist'),aceite:S.g('aceite')});
+  var todas=h.filas.filter(function(x){return inRange(x.fecha);}),cta={};
+  todas.forEach(function(x){cta[x.clase]=(cta[x.clase]||0)+1;});
+  var ver=_heVer.clase?todas.filter(function(x){return x.clase===_heVer.clase;}):todas;
+  var b=function(c,t,n){var on=_heVer.clase===c;return '<button type="button" aria-pressed="'+on+'" onclick="historiaVer(\''+c+'\')" style="min-height:40px;padding:6px 14px;border-radius:20px;cursor:pointer;font-size:13px;border:1px solid '+(on?'var(--ac)':'var(--bd)')+';background:'+(on?'var(--ac)':'var(--bg3)')+';color:'+(on?'#111':'var(--tx)')+'">'+t+' '+fn(n)+'</button>';};
+  return '<div id="historiaEq" style="scroll-margin-top:130px;background:var(--bg2);border:1px solid var(--bd);border-radius:10px;padding:14px;margin-bottom:16px">'+
+    '<div style="font-size:16px;font-weight:700;margin-bottom:10px">Historia de '+escapeHtml(sigla)+'</div>'+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">'+b('','Todo',todas.length)+Object.keys(_HE_CLASES).filter(function(c){return cta[c];}).map(function(c){return b(c,{pm:'Mantenciones',falla:'Correctivos',cambio:'Cambios',trabajo:'Otros trabajos',aceite:'Aceite'}[c],cta[c]);}).join('')+'</div>'+
+    (ver.length?ver.slice(0,_heVer.n).map(function(x){var c=_HE_CLASES[x.clase];
+      return '<div class="he-fila" style="border-left:4px solid '+c[1]+';padding:8px 0 8px 12px;margin-bottom:8px;overflow-wrap:anywhere">'+
+        '<div style="font-size:12px;color:var(--tx3)">'+fd(x.fecha)+' · '+c[0]+(x.horom?' · '+fn(x.horom)+' '+(_heUnidad(sigla)):'')+(x.dur?' · duró '+escapeHtml(x.dur):'')+'</div>'+
+        '<div style="font-size:14px;font-weight:600">'+escapeHtml(x.titulo)+'</div>'+(x.texto?'<div style="font-size:13px;color:var(--tx2)">'+escapeHtml(x.texto)+'</div>':'')+'</div>';}).join(''):'<div style="padding:10px;color:var(--tx3)">Sin registros</div>')+
+    (ver.length>_heVer.n?'<button type="button" class="btn btn-o" style="width:100%;min-height:44px" onclick="historiaMas()">Ver más ('+fn(ver.length-_heVer.n)+')</button>':'')+
+    (h.sinFecha?'<div style="font-size:11px;color:var(--tx3);margin-top:8px">'+fn(h.sinFecha)+' registro(s) sin fecha no aparecen en esta lista.</div>':'')+'</div>';
+}
+function _heUnidad(sigla){var e=(S.g('eq')||[]).find(function(x){return x.sigla===sigla;});return e&&e.unidad==='km'?'km':'h';}
+
 export function renderBuscar(){
   var eq=eqConDesm();var reg=S.g('reg')||[];var ot=S.g('ot')||[];
   // otConHist (auditoría 2026-08-18, mismo hallazgo que Ratio Preventivo/Flota sin
@@ -475,6 +499,8 @@ export function renderBuscar(){
     '<div><div style="font-size:10px;color:var(--tx3)">ESTADO</div><div style="font-size:14px;font-weight:600">'+(eqObj?eqObj.estado:'')+'</div></div>'+
     '<div><div style="font-size:10px;color:var(--tx3)">PRÓX PM</div><div style="font-size:14px;font-weight:600">'+(eqObj?eqObj.tipoPM:'')+'</div><div style="font-size:11px;color:var(--tx3)">'+(eqObj&&/DESMOVILIZADO/.test(eqObj.estado||'')?'no aplica: desmovilizado':eqObj&&!/SIN LECTURA|SIN DATO/.test(eqObj.estado||'')?eqObj.diasParaPM+' días':'sin lectura reciente')+'</div></div>'+
     '</div></div>'+
+
+    _historiaHTML(fEq,inRange)+
 
     // ═══ SCORE DE SALUD DEL EQUIPO ═══
     '<div style="background:linear-gradient(145deg,var(--bg3),var(--bg4));border-radius:10px;padding:14px 18px;margin-bottom:16px;border:2px solid '+scoreCol+';display:flex;align-items:center;gap:18px;flex-wrap:wrap">'+
@@ -647,4 +673,6 @@ export function renderBuscar(){
 
 // Puente window/renders — ver nota en mov.js (primera tanda).
 window.renderBuscar = renderBuscar;
+window.historiaVer = historiaVer;
+window.historiaMas = historiaMas;
 renders.buscar = renderBuscar;
